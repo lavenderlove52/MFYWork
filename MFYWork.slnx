@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/MFYWork.Contracts/MFYWork.Contracts.csproj" />
+  <Project Path="src/MFYWork.Toolbox/MFYWork.Toolbox.csproj" />
+  <Project Path="tests/MFYWork.Toolbox.SmokeTests/MFYWork.Toolbox.SmokeTests.csproj" />
+  <Project Path="tools/OneLineReader/src/MFYWork.Tools.OneLineReader/MFYWork.Tools.OneLineReader.csproj" />
+</Solution>

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "one-line-reader",
+  "name": "一行阅读器",
+  "description": "TXT 和 EPUB 单行阅读工具，支持自动背景配色和屏幕吸管取色。",
+  "version": "1.1.0",
+  "minToolboxVersion": "1.0.0",
+  "category": "阅读",
+  "entry": {
+    "kind": "process",
+    "path": "bin/MFYWork.Tools.OneLineReader.exe",
+    "arguments": [],
+    "workingDirectory": "."
+  },
+  "window": {
+    "mode": "separate",
+    "singleInstance": true,
+    "showInTaskbar": false
+  }
+}
