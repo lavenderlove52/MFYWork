@@ -7,6 +7,5 @@
     <Nullable>disable</Nullable>
     <AssemblyName>MFYWork.Tools.OneLineReader</AssemblyName>
     <RootNamespace>MFYWork.Tools.OneLineReader</RootNamespace>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
 </Project>

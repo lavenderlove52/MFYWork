@@ -34,6 +34,15 @@ try
         MFYWork.DocumentLoader.Load(textPath) == "第一段　　第二段",
         "UTF-8 TXT 解析错误");
 
+    string separatorPath = Path.Combine(root, "separator.txt");
+    File.WriteAllText(
+        separatorPath,
+        "==========================================================\r\n正文标题",
+        new UTF8Encoding(false));
+    Assert(
+        MFYWork.DocumentLoader.Load(separatorPath) == "正文标题",
+        "装饰分隔线应被忽略");
+
     string gbkPath = Path.Combine(root, "sample-gbk.txt");
     File.WriteAllBytes(gbkPath, Encoding.GetEncoding(936).GetBytes("中文 GBK\r\n第二行"));
     Assert(
@@ -85,8 +94,47 @@ try
         MFYWork.ContrastColor.ForBackground(System.Drawing.Color.White).GetBrightness() < 0.2f,
         "浅色背景应使用深色文字");
 
+    using (MFYWork.OneLineView largeTextView = new())
+    {
+        largeTextView.Size = new System.Drawing.Size(1000, 27);
+        largeTextView.Font = new System.Drawing.Font("Microsoft YaHei UI", 12f);
+        largeTextView.SetText(new string('=', 1_000_000), 0);
+        int pageWidth = largeTextView.GetPageContentWidth(1000);
+        Assert(pageWidth > 100 && pageWidth <= 1000, "大型文本的单行宽度测量失败");
+    }
+
+    string positionsPath = Path.Combine(root, "positions.dat");
+    MFYWork.ReadingPositionStore positions = new(positionsPath);
+    string firstBook = Path.Combine(root, "book-one.txt");
+    string secondBook = Path.Combine(root, "book-two.txt");
+    positions.SetPosition(firstBook, 123);
+    positions.SetPosition(secondBook, 987);
+    MFYWork.ReadingPositionStore reloadedPositions = new(positionsPath);
+    Assert(reloadedPositions.GetPosition(firstBook) == 123, "第一本书的阅读位置未保存");
+    Assert(reloadedPositions.GetPosition(secondBook) == 987, "第二本书的阅读位置未保存");
+
+    const string searchText =
+        "正文　　第一章 开始　　这里有关键词。　　第二章 后续　　关键词第二次出现。";
+    var searchResults = MFYWork.ReaderSearch.Find(searchText, "关键词");
+    var chapters = MFYWork.ReaderSearch.FindChapters(searchText);
+    Assert(chapters.Count == 2, "章节列表数量错误");
+    Assert(chapters[0].Title.Contains("第一章"), "第一章未识别");
+    Assert(chapters[1].Title.Contains("第二章"), "第二章未识别");
+    Assert(
+        chapters[0].Percentage < chapters[1].Percentage,
+        "章节百分比顺序错误");
+    Assert(searchResults.Count == 2, "搜索结果数量错误");
+    Assert(searchResults[0].Chapter.Contains("第一章"), "第一条搜索结果章节错误");
+    Assert(searchResults[1].Chapter.Contains("第二章"), "第二条搜索结果章节错误");
+    Assert(
+        searchResults[0].Percentage < searchResults[1].Percentage,
+        "搜索结果的百分比顺序错误");
+    Assert(
+        searchResults[0].Snippet.Contains("【关键词】"),
+        "搜索摘要没有标记匹配词");
+
     Console.WriteLine(
-        "PASS: manifest validation, TXT encodings, EPUB parsing, contrast colors");
+        "PASS: manifests, text parsing, contrast colors, large text, positions, search");
     return 0;
 }
 finally
